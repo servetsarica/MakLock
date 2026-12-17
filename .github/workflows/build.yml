@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -19,22 +20,37 @@ jobs:
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_15.4.app || sudo xcode-select -s /Applications/Xcode.app
 
-      - name: Build
+      - name: Build Debug
         run: |
+          set -o pipefail
           xcodebuild build \
             -project MakLock.xcodeproj \
             -scheme MakLock \
             -destination "${{ matrix.destination }}" \
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO \
-            | xcpretty || true
+            | xcpretty
 
       - name: Build Release
         run: |
+          set -o pipefail
           xcodebuild build \
             -project MakLock.xcodeproj \
             -scheme MakLock \
             -destination "${{ matrix.destination }}" \
             -configuration Release \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
-            | xcpretty || true
+            | xcpretty
+
+      - name: Package MakLock.app
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            build/Build/Products/Release/MakLock.app \
+            MakLock-macOS.zip
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MakLock-macOS
+          path: MakLock-macOS.zip

@@ -1,0 +1,29 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSBluetoothAlwaysUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakLock uses Bluetooth to detect your Apple Watch for proximity unlock."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakLock, yakınlık kilidi açma için Apple Watch'unuzu algılamak amacıyla Bluetooth kullanır."
+          }
+        },
+        "ku": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MakLock ji bo vekirina kilîtê ya nêzîkbûnê Bluetooth'ê bi kar tîne da ku Apple Watch'a we bibîne."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

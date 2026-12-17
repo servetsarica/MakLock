@@ -173,7 +173,7 @@ struct WatchSettingsView: View {
         }
     }
 
-    private var sensitivityLabel: String {
+    private var sensitivityLabel: LocalizedStringKey {
         switch sensitivity {
         case 0..<30: return "Far"
         case 30..<70: return "Medium"

@@ -134,7 +134,7 @@ final class OverlayWindowService {
                     bundleIdentifier: app.bundleIdentifier,
                     isPrimary: false,
                     onDismiss: { [weak self] in
-                        let name = self?.currentApp?.name ?? "app"
+                        let name = self?.currentApp?.name ?? String(localized: "app")
                         self?.hide()
                         self?.onUnlocked?(name)
                     }
