@@ -9,10 +9,10 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     strategy:
       matrix:
-        destination: ['platform=macOS']
+        destination: ['generic/platform=macOS']
 
     steps:
       - uses: actions/checkout@v4
@@ -21,15 +21,6 @@ jobs:
         run: |
           xcode-select -p
           xcodebuild -version
-
-      - name: Build Debug
-        run: |
-          xcodebuild build \
-            -project MakLock.xcodeproj \
-            -scheme MakLock \
-            -destination "${{ matrix.destination }}" \
-            -configuration Debug \
-            CODE_SIGNING_ALLOWED=NO
 
       - name: Build Release
         run: |
