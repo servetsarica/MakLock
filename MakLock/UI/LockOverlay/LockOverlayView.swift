@@ -7,6 +7,9 @@ struct LockOverlayView: View {
     let bundleIdentifier: String
     let isPrimary: Bool
     let onDismiss: () -> Void
+    let onCancel: () -> Void
+
+    @ObservedObject private var localization = LocalizationManager.shared
 
     @State private var isVisible = false
     @State private var showPasswordInput = false
@@ -20,14 +23,6 @@ struct LockOverlayView: View {
 
     var body: some View {
         ZStack {
-            // Blur background
-            BlurView(material: .hudWindow, blendingMode: .behindWindow)
-                .ignoresSafeArea()
-
-            // Dark tint
-            Color.black.opacity(0.4)
-                .ignoresSafeArea()
-
             if showPasswordInput {
                 PasswordInputView(
                     onSuccess: {
@@ -40,7 +35,7 @@ struct LockOverlayView: View {
                 .transition(.opacity)
             } else {
                 // Unlock card
-                VStack(spacing: 20) {
+                VStack(spacing: 18) {
                     // App icon
                     AppIconView(bundleIdentifier: bundleIdentifier, size: 64)
 
@@ -79,6 +74,14 @@ struct LockOverlayView: View {
                         }
                     }
 
+                    Button("Cancel") {
+                        onCancel()
+                    }
+                    .buttonStyle(.plain)
+                    .font(MakLockTypography.caption)
+                    .foregroundColor(MakLockColors.textSecondary)
+                    .padding(.top, 4)
+
                     // Dev mode skip button
                     #if DEBUG
                     Button("Skip (Dev)") {
@@ -86,20 +89,27 @@ struct LockOverlayView: View {
                     }
                     .font(MakLockTypography.caption)
                     .foregroundColor(MakLockColors.error)
-                    .padding(.top, 8)
+                    .padding(.top, 4)
                     #endif
                 }
-                .padding(40)
+                .frame(width: 340)
+                .padding(32)
                 .background(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .fill(MakLockColors.cardDark)
-                        .shadow(color: .black.opacity(0.3), radius: 20, y: 8)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .stroke(Color.white.opacity(0.12), lineWidth: 1)
+                        )
+                        .shadow(color: .black.opacity(0.45), radius: 20, y: 8)
                 )
                 .scaleEffect(isVisible ? 1.0 : 0.9)
                 .opacity(isVisible ? 1.0 : 0.0)
                 .transition(.opacity)
             }
         }
+        .frame(width: LockOverlayWindow.windowSize.width, height: LockOverlayWindow.windowSize.height)
+        .environment(\.locale, localization.locale)
         .onAppear {
             withAnimation(MakLockAnimations.overlayAppear) {
                 isVisible = true

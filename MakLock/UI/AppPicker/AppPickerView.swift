@@ -7,6 +7,7 @@ struct AppPickerView: View {
     @State private var searchText = ""
     @State private var selectedBundleIDs: Set<String> = []
     @State private var installedApps: [AppInfo] = []
+    @ObservedObject private var localization = LocalizationManager.shared
 
     let onAppsSelected: ([AppInfo]) -> Void
     let onCancel: () -> Void
@@ -75,6 +76,7 @@ struct AppPickerView: View {
             .padding()
         }
         .frame(width: 440, height: 520)
+        .environment(\.locale, localization.locale)
         .onAppear {
             loadInstalledApps()
         }

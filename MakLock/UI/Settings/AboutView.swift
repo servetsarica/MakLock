@@ -2,6 +2,7 @@ import SwiftUI
 
 /// About window showing app version, credits, and links.
 struct AboutView: View {
+    @ObservedObject private var localization = LocalizationManager.shared
     private let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
     private let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
 
@@ -51,5 +52,6 @@ struct AboutView: View {
         }
         .padding(32)
         .frame(width: 360, height: 380)
+        .environment(\.locale, localization.locale)
     }
 }

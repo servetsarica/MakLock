@@ -7,6 +7,7 @@ struct MenuBarView: View {
     let onQuitClicked: () -> Void
 
     @State private var isProtectionEnabled = Defaults.shared.appSettings.isProtectionEnabled
+    @ObservedObject private var localization = LocalizationManager.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -81,6 +82,7 @@ struct MenuBarView: View {
                 .frame(height: 8)
         }
         .frame(width: 260)
+        .environment(\.locale, localization.locale)
     }
 
     private func showAboutWindow() {

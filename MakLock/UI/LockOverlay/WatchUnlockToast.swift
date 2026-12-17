@@ -112,6 +112,8 @@ final class WatchUnlockToast {
 
 /// The SwiftUI content for the Watch unlock toast.
 private struct WatchUnlockToastView: View {
+    @ObservedObject private var localization = LocalizationManager.shared
+
     var body: some View {
         HStack(spacing: 16) {
             Image(systemName: "applewatch")
@@ -134,5 +136,6 @@ private struct WatchUnlockToastView: View {
                 .fill(MakLockColors.cardDark)
                 .shadow(color: .black.opacity(0.4), radius: 16, y: 6)
         )
+        .environment(\.locale, localization.locale)
     }
 }

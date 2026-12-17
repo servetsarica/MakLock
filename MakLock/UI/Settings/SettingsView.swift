@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Root settings view with tabbed navigation.
 struct SettingsView: View {
+    @ObservedObject private var localization = LocalizationManager.shared
+
     var body: some View {
         TabView {
             GeneralSettingsView()
@@ -25,5 +27,6 @@ struct SettingsView: View {
                 }
         }
         .frame(width: 520, height: 400)
+        .environment(\.locale, localization.locale)
     }
 }

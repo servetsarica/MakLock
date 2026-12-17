@@ -23,21 +23,21 @@ final class OverlayWindowService {
         )
     }
 
-    /// Show the lock overlay for a protected app on all screens.
+    /// Hide the protected app and show a compact lock prompt without blocking other apps.
     func show(for app: ProtectedApp) {
         // Don't show duplicate overlays
         guard overlayWindows.isEmpty else { return }
 
         currentApp = app
 
-        // Don't hide the protected app — the overlay blur covers its content,
-        // and hiding it causes macOS to reassign app focus, which interferes
-        // with the system Touch ID dialog.
+        // Hide the protected app so its windows are not accessible while keeping
+        // the rest of the desktop usable.
+        hideProtectedApp(bundleIdentifier: app.bundleIdentifier)
 
         createOverlayWindows(for: app)
         startTimeoutTimer()
 
-        NSLog("[MakLock] Overlay shown for: %@", app.name)
+        NSLog("[MakLock] Lock prompt shown for: %@", app.name)
     }
 
     /// Hide all overlay windows.
@@ -66,6 +66,21 @@ final class OverlayWindowService {
 
         currentApp = nil
         NSLog("[MakLock] Overlay dismissed")
+    }
+
+    /// Dismiss the lock prompt without authenticating (keeps protected app hidden).
+    func cancel() {
+        stopTimeoutTimer()
+        AuthenticationService.shared.cancelAuthentication()
+
+        if let app = currentApp {
+            AppMonitorService.shared.clearPendingLock(for: app.bundleIdentifier)
+        }
+
+        overlayWindows.forEach { $0.close() }
+        overlayWindows.removeAll()
+        currentApp = nil
+        NSLog("[MakLock] Lock prompt cancelled")
     }
 
     /// Dismiss all overlays (used by panic key).
@@ -149,31 +164,38 @@ final class OverlayWindowService {
     }
 
     private func createOverlayWindows(for app: ProtectedApp) {
-        let primaryScreen = NSScreen.main ?? NSScreen.screens.first
+        guard let screen = NSScreen.main ?? NSScreen.screens.first else { return }
 
-        for screen in NSScreen.screens {
-            let window = LockOverlayWindow(for: screen)
-            let isPrimary = (screen == primaryScreen)
+        let window = LockOverlayWindow(for: screen)
+        let overlayView = LockOverlayView(
+            appName: app.name,
+            bundleIdentifier: app.bundleIdentifier,
+            isPrimary: true,
+            onDismiss: { [weak self] in
+                let name = self?.currentApp?.name ?? LocalizationManager.localized("app")
+                self?.hide()
+                self?.onUnlocked?(name)
+            },
+            onCancel: { [weak self] in
+                self?.cancel()
+            }
+        )
 
-            let overlayView = LockOverlayView(
-                appName: app.name,
-                bundleIdentifier: app.bundleIdentifier,
-                isPrimary: isPrimary,
-                onDismiss: { [weak self] in
-                    let name = self?.currentApp?.name ?? "app"
-                    self?.hide()
-                    self?.onUnlocked?(name)
-                }
-            )
-
-            window.contentView = NSHostingView(rootView: overlayView)
-            // Don't make key or activate — system Touch ID dialog needs focus
-            window.orderFront(nil)
-            overlayWindows.append(window)
-        }
+        window.contentView = NSHostingView(rootView: overlayView)
+        // Don't make key or activate — system Touch ID dialog needs focus
+        window.orderFront(nil)
+        overlayWindows.append(window)
     }
 
     // MARK: - App Window Management
+
+    private func hideProtectedApp(bundleIdentifier: String) {
+        guard let app = NSWorkspace.shared.runningApplications.first(where: { $0.bundleIdentifier == bundleIdentifier }) else {
+            return
+        }
+        app.hide()
+        NSLog("[MakLock] Hidden protected app: %@", bundleIdentifier)
+    }
 
     /// Bring the protected app to the foreground after successful auth.
     /// Only activates if the app is already running — never launches a closed app.
@@ -182,7 +204,8 @@ final class OverlayWindowService {
             NSLog("[MakLock] App not running, skipping activation: %@", bundleIdentifier)
             return
         }
-        app.activate()
+        app.unhide()
+        app.activate(options: .activateIgnoringOtherApps)
         NSLog("[MakLock] Activated app: %@", bundleIdentifier)
     }
 

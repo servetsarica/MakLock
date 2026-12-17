@@ -4,12 +4,20 @@ import ServiceManagement
 /// General settings tab: launch at login, idle auto-lock, sleep auto-lock.
 struct GeneralSettingsView: View {
     @State private var settings = Defaults.shared.appSettings
+    @ObservedObject private var localization = LocalizationManager.shared
     private let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
     private let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
 
     var body: some View {
         Form {
             Section {
+                Picker("Language:", selection: $localization.selectedLanguage) {
+                    Text("System Default").tag("system")
+                    Text("English").tag("en")
+                    Text("Türkçe").tag("tr")
+                    Text("Kurdî (Kurmancî)").tag("ku")
+                }
+
                 Toggle("Launch MakLock at login", isOn: $settings.launchAtLogin)
                     .toggleStyle(.goldSwitch)
 

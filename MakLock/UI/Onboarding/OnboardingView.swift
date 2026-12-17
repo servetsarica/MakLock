@@ -4,6 +4,7 @@ import ServiceManagement
 /// First-launch onboarding view with welcome, safety tutorial, password setup, and finish.
 struct OnboardingView: View {
     @State private var currentStep = 0
+    @ObservedObject private var localization = LocalizationManager.shared
     let onComplete: () -> Void
 
     private let totalSteps = 5
@@ -73,6 +74,7 @@ struct OnboardingView: View {
         }
         .frame(width: 480, height: 440)
         .background(MakLockColors.background)
+        .environment(\.locale, localization.locale)
     }
 
     private func advanceStep() {
