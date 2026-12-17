@@ -124,43 +124,11 @@ final class OverlayWindowService {
     // MARK: - Screen Management
 
     @objc private func screensDidChange(_ notification: Notification) {
-        guard !overlayWindows.isEmpty else { return }
+        guard let window = overlayWindows.first,
+              let screen = NSScreen.main ?? NSScreen.screens.first else { return }
 
-        let screens = NSScreen.screens
-
-        // Reposition existing windows to match current screens (don't recreate to avoid re-triggering Touch ID)
-        for (index, window) in overlayWindows.enumerated() {
-            if index < screens.count {
-                window.reposition(to: screens[index])
-            }
-        }
-
-        // Close excess windows if screens were removed
-        while overlayWindows.count > screens.count {
-            overlayWindows.removeLast().close()
-        }
-
-        // Add new windows for new screens (only blur, no Touch ID trigger)
-        if let app = currentApp {
-            for screenIndex in overlayWindows.count..<screens.count {
-                let window = LockOverlayWindow(for: screens[screenIndex])
-                let overlayView = LockOverlayView(
-                    appName: app.name,
-                    bundleIdentifier: app.bundleIdentifier,
-                    isPrimary: false,
-                    onDismiss: { [weak self] in
-                        let name = self?.currentApp?.name ?? String(localized: "app")
-                        self?.hide()
-                        self?.onUnlocked?(name)
-                    }
-                )
-                window.contentView = NSHostingView(rootView: overlayView)
-                window.orderFront(nil)
-                overlayWindows.append(window)
-            }
-        }
-
-        NSLog("[MakLock] Overlays repositioned for screen change (%d screens)", screens.count)
+        window.reposition(to: screen)
+        NSLog("[MakLock] Lock panel repositioned for screen change")
     }
 
     private func createOverlayWindows(for app: ProtectedApp) {
